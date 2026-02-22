@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Job Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100">
+
+    <div class="max-w-6xl mx-auto p-6">
+
+        
+        <h1 class="text-2xl font-bold mb-6">Job Application Tracker</h1>
+
+        <div class="grid grid-cols-3 gap-4 mb-8">
+            <div class="bg-white p-4 rounded shadow">
+                <p class="text-sm opacity-60">Total</p>
+                <h2 id="total" class="text-xl font-bold">0</h2>
+            </div>
+
+            <div class="bg-white p-4 rounded shadow">
+                <p class="text-sm opacity-60">Interview</p>
+                <h2 id="interviewCount" class="text-xl font-bold text-green-600">0</h2>
+            </div>
+
+            <div class="bg-white p-4 rounded shadow">
+                <p class="text-sm opacity-60">Rejected</p>
+                <h2 id="rejectedCount" class="text-xl font-bold text-red-500">0</h2>
+            </div>
+        </div>
+
+        
+        <div class="flex justify-between items-center mb-3">
+            <h2 class="font-semibold">Available Jobs</h2>
+            <p id="tabCount" class="text-sm opacity-60"></p>
+        </div>
+
+        
+        <div class="flex gap-2 mb-6">
+            <button onclick="setTab('all')" class="tabBtn px-3 py-1 bg-blue-500 text-white rounded">All</button>
+            <button onclick="setTab('interview')" class="tabBtn px-3 py-1 bg-gray-200 rounded">Interview</button>
+            <button onclick="setTab('rejected')" class="tabBtn px-3 py-1 bg-gray-200 rounded">Rejected</button>
+        </div>
+
+        
+        <div id="jobContainer" class="grid grid-cols-1  gap-4"></div>
+
+    </div>
+
+    <script>
+        const jobs = [
+            { id: 1, company: "Mobile First Corp", position: "React Dev", location: "Remote", type: "Full-time", salary: "$130k", desc: "React Native apps", status: "not" },
+            { id: 2, company: "WebFlow Agency", position: "Web Designer", location: "LA", type: "Part-time", salary: "$90k", desc: "Modern UI", status: "not" },
+            { id: 3, company: "DataViz Solutions", position: "Data Viz", location: "Boston", type: "Full-time", salary: "$110k", desc: "D3 charts", status: "not" },
+            { id: 4, company: "TechNova", position: "Frontend", location: "NY", type: "Remote", salary: "$120k", desc: "NextJS", status: "not" },
+            { id: 5, company: "SoftEdge", position: "Backend", location: "TX", type: "Full-time", salary: "$105k", desc: "Node API", status: "not" },
+            { id: 6, company: "CodeLab", position: "Fullstack", location: "Remote", type: "Full-time", salary: "$140k", desc: "MERN", status: "not" },
+            { id: 7, company: "PixelCraft", position: "UI Dev", location: "SF", type: "Part-time", salary: "$95k", desc: "Animations", status: "not" },
+            { id: 8, company: "DevSync", position: "React Engineer", location: "Remote", type: "Full-time", salary: "$135k", desc: "Dashboards", status: "not" },
+        ];
+
+        const statusUI = {
+            not: "bg-blue-100 text-blue-700",
+            interview: "bg-green-100 text-green-700",
+            rejected: "bg-red-100 text-red-600"
+        };
+
+        const statusText = {
+            not: "NOT APPLIED",
+            interview: "INTERVIEW",
+            rejected: "REJECTED"
+        };
+
+        let tab = "all";
+
+        function setTab(t) {
+            tab = t;
+            render();
+        }
+
+        function updateCounts() {
+            total.innerText = jobs.length;
+            interviewCount.innerText = jobs.filter(j => j.status === "interview").length;
+            rejectedCount.innerText = jobs.filter(j => j.status === "rejected").length;
+        }
+
+        function toggleStatus(id, status) {
+            const job = jobs.find(j => j.id === id);
+            job.status = status;
+            render();
+        }
+
+        function deleteJob(id) {
+            const index = jobs.findIndex(j => j.id === id);
+            if (index !== -1) jobs.splice(index, 1);
+            render();
+        }
+
+        function emptyState() {
+            return `
+        <div class="col-span-2 text-center py-16 bg-white rounded shadow">
+          <div class="text-5xl mb-2">📄</div>
+          <p class="font-semibold">No jobs available</p>
+        </div>`;
+        }
+
+        function render() {
+            updateCounts();
+
+            let filtered = jobs;
+            if (tab === "interview") filtered = jobs.filter(j => j.status === "interview");
+            if (tab === "rejected") filtered = jobs.filter(j => j.status === "rejected");
+
+            tabCount.innerText = filtered.length + " jobs";
+
+            if (!filtered.length) {
+                jobContainer.innerHTML = emptyState();
+                return;
+            }
+
+            jobContainer.innerHTML = filtered.map(j => `
+            <div class="bg-white p-5 rounded-xl shadow relative">
+
+                <button onclick="deleteJob(${j.id})"
+                    class="absolute top-3 right-3 text-gray-400 hover:text-red-500">✕</button>
+
+                <h3 class="font-semibold text-lg">${j.company}</h3>
+                <p class="text-sm opacity-60">${j.position}</p>
+
+                <p class="text-xs mt-1">${j.location} • ${j.type} • ${j.salary}</p>
+
+                <span class="inline-block mt-3 px-3 py-1 text-xs font-medium rounded ${statusUI[j.status]}">
+                    ${statusText[j.status]}
+                </span>
+
+                <p class="text-sm mt-3">${j.desc}</p>
+
+                <div class="flex gap-2 mt-4">
+                    <button onclick="toggleStatus(${j.id},'interview')"
+                        class="px-3 py-1 border rounded text-green-600 hover:bg-green-50">
+                        Interview
+                    </button>
+
+                    <button onclick="toggleStatus(${j.id},'rejected')"
+                        class="px-3 py-1 border rounded text-red-500 hover:bg-red-50">
+                        Rejected
+                    </button>
+                </div>
+            </div>
+        `).join("");
+        }
+
+        render();
+    </script>
+
+</body>
+
+</html>
